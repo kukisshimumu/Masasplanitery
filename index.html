@@ -1,1 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MASA'S PLANETARY</title>
+  <!-- Retro Video Game & Terminal Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
+    body {
+      background: radial-gradient(ellipse at center, #05130a 0%, #020503 60%, #000000 100%);
+      color: #39ff14;
+      font-family: 'Share Tech Mono', monospace;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+    }
+
+    /* Animated Starfield Canvas */
+    #stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* --- SCREEN 1: ALIEN PASSWORD TERMINAL --- */
+    #login-screen {
+      position: relative;
+      z-index: 10;
+      width: 90%;
+      max-width: 460px;
+      padding: 36px 28px;
+      background: rgba(2, 12, 5, 0.88);
+      border: 2px solid #39ff14;
+      box-shadow: 0 0 25px rgba(57, 255, 20, 0.4), inset 0 0 15px rgba(57, 255, 20, 0.15);
+      border-radius: 8px;
+      text-align: center;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #login-screen.hidden {
+      opacity: 0;
+      transform: scale(0.9);
+      pointer-events: none;
+      display: none;
+    }
+
+    .pixel-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #39ff14;
+      text-shadow: 0 0 10px rgba(57, 255, 20, 0.8);
+      margin-bottom: 14px;
+    }
+
+    .terminal-sub {
+      font-size: 15px;
+      color: #a8ff99;
+      margin-bottom: 24px;
+      letter-spacing: 1px;
+    }
+
+    #password-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #010a04;
+      border: 2px solid #39ff14;
+      color: #39ff14;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 16px;
+      box-shadow: 0 0 10px rgba(57, 255, 20, 0.25);
+    }
+
+    #password-input::placeholder {
+      color: rgba(57, 255, 20, 0.4);
+    }
+
+    .alien-btn {
+      padding: 12px 24px;
+      background: transparent;
+      border: 2px solid #39ff14;
+      color: #39ff14;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 12px rgba(57, 255, 20, 0.3);
+    }
+
+    .alien-btn:hover {
+      background: #39ff14;
+      color: #000;
+      box-shadow: 0 0 22px #39ff14;
+    }
+
+    #error-msg {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #ff4d4d;
+      min-height: 18px;
+      text-shadow: 0 0 8px rgba(255, 77, 77, 0.6);
+    }
+
+    /* --- SCREEN 2: TILTED PLANET CAROUSEL --- */
+    #planetary-screen {
+      display: none;
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 30px 20px 40px;
+    }
+
+    #planetary-screen.active {
+      display: flex;
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .hud-header {
+      text-align: center;
+    }
+
+    .hud-header p {
+      color: #a8ff99;
+      font-size: 14px;
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+
+    /* Tilted Disc Scene */
+    .orbit-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      height: 360px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1000px;
+    }
+
+    /* Visible tilted neon disc ring */
+    .orbit-ring {
+      position: absolute;
+      width: 640px;
+      height: 640px;
+      border-radius: 50%;
+      border: 1px dashed rgba(57, 255, 20, 0.35);
+      box-shadow: 0 0 30px rgba(57, 255, 20, 0.12), inset 0 0 30px rgba(57, 255, 20, 0.08);
+      transform: rotateX(70deg);
+      pointer-events: none;
+    }
+
+    /* Center Planet / Core */
+    .core-star {
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #b8ffad, #39ff14 55%, #0b4f06 100%);
+      box-shadow: 0 0 40px rgba(57, 255, 20, 0.75);
+      pointer-events: none;
+    }
+
+    /* Planets positioned dynamically via JS on an angled ellipse */
+    .planet {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: box-shadow 0.25s ease, filter 0.25s ease;
+      transform: translate(-50%, -50%);
+    }
+
+    .planet:hover {
+      box-shadow: 0 0 30px #39ff14 !important;
+      filter: brightness(1.25);
+    }
+
+    .planet-label {
+      position: absolute;
+      bottom: -26px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: #39ff14;
+      white-space: nowrap;
+      text-shadow: 0 0 6px #000, 0 0 10px rgba(57, 255, 20, 0.8);
+      pointer-events: none;
+    }
+
+    /* Spin Controls */
+    .controls {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      z-index: 10;
+    }
+
+    /* --- TYPEWRITER MESSAGE MODAL --- */
+    #message-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 30;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    #message-modal.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(2, 14, 6, 0.96);
+      border: 2px solid #39ff14;
+      box-shadow: 0 0 35px rgba(57, 255, 20, 0.45);
+      border-radius: 8px;
+      padding: 28px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(57, 255, 20, 0.4);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    #typewriter-text {
+      font-size: 17px;
+      line-height: 1.65;
+      color: #d6ffcc;
+      min-height: 120px;
+      white-space: pre-wrap;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 18px;
+      background: #39ff14;
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blink 0.7s infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Starfield Background -->
+  <canvas id="stars"></canvas>
+
+  <!-- SCREEN 1: PASSWORD TERMINAL -->
+  <div id="login-screen">
+    <h1 class="pixel-title">ACCESS REQUIRED</h1>
+    <p class="terminal-sub">&gt; ALIEN ORBITAL SYSTEM v1.0 &lt;</p>
+    <input type="password" id="password-input" placeholder="ENTER PASSCODE..." autocomplete="off" />
+    <br />
+    <button class="alien-btn" id="unlock-btn">[ UNLOCK ]</button>
+    <div id="error-msg"></div>
+  </div>
+
+  <!-- SCREEN 2: PLANETARY CAROUSEL -->
+  <div id="planetary-screen">
+    <div class="hud-header">
+      <h1 class="pixel-title">MASA'S PLANETARY</h1>
+      <p>&gt; HOVER TO SPIN // CLICK A PLANET TO DECODE MESSAGE &lt;</p>
+    </div>
+
+    <div class="orbit-viewport" id="orbit-viewport">
+      <div class="orbit-ring"></div>
+      <div class="core-star"></div>
+      <!-- Planets are injected here by JavaScript -->
+    </div>
+
+    <div class="controls">
+      <button class="alien-btn" id="spin-left">&lt;&lt; CCW</button>
+      <button class="alien-btn" id="toggle-auto">PAUSE</button>
+      <button class="alien-btn" id="spin-right">CW &gt;&gt;</button>
+    </div>
+  </div>
+
+  <!-- MESSAGE MODAL (TYPEWRITER) -->
+  <div id="message-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="pixel-title" style="font-size: 13px; margin: 0;" id="modal-title">PLANET</span>
+        <button class="alien-btn" id="close-modal" style="padding: 8px 12px;">X</button>
+      </div>
+      <div id="typewriter-text"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. CUSTOMIZE YOUR PASSWORD & PLANETS HERE
+    // ==========================================
+    const SECRET_PASSWORD = "masa"; // <-- Change this to whatever password you want!
+
+    const planetsData = [
+      {
+        name: "PLANET 01",
+        gradient: "radial-gradient(circle at 30% 30%, #7dffb3, #18a558 60%, #063b1e)",
+        message: "TRANSMISSION 01 RECEIVED...\n\nHappy Birthday, Masa! Welcome to your very own corner of the galaxy. Click every planet in orbit to unlock all the transmissions."
+      },
+      {
+        name: "PLANET 02",
+        gradient: "radial-gradient(circle at 30% 30%, #a29bfe, #6c5ce7 60%, #2d1f73)",
+        message: "TRANSMISSION 02 RECEIVED...\n\nPut a favorite memory, inside joke, or sweet birthday message right here!"
+      },
+      {
+        name: "PLANET 03",
+        gradient: "radial-gradient(circle at 30% 30%, #74b9ff, #0984e3 60%, #04325c)",
+        message: "TRANSMISSION 03 RECEIVED...\n\nAnother secret message waiting to be discovered. We can add photos or custom fonts later too!"
+      },
+      {
+        name: "PLANET 04",
+        gradient: "radial-gradient(circle at 30% 30%, #fdcb6e, #e17055 60%, #5c2618)",
+        message: "TRANSMISSION 04 RECEIVED...\n\nFinal log entry: Hope this year is completely out of this world!"
+      }
+    ];
+
+    // ==========================================
+    // 2. STARFIELD BACKGROUND
+    // ==========================================
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 160 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.3,
+        alpha: Math.random(),
+        speed: Math.random() * 0.015 + 0.005
+      }));
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of stars) {
+        s.alpha += s.speed;
+        const opacity = 0.35 + Math.abs(Math.sin(s.alpha)) * 0.65;
+        ctx.fillStyle = `rgba(210, 255, 220, ${opacity})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    drawStars();
+
+    // ==========================================
+    // 3. PASSWORD UNLOCK LOGIC
+    // ==========================================
+    const loginScreen = document.getElementById("login-screen");
+    const planetaryScreen = document.getElementById("planetary-screen");
+    const passInput = document.getElementById("password-input");
+    const unlockBtn = document.getElementById("unlock-btn");
+    const errorMsg = document.getElementById("error-msg");
+
+    function attemptUnlock() {
+      if (passInput.value.trim().toLowerCase() === SECRET_PASSWORD.toLowerCase()) {
+        loginScreen.classList.add("hidden");
+        planetaryScreen.classList.add("active");
+      } else {
+        errorMsg.textContent = "> ACCESS DENIED: INVALID PASSCODE";
+        passInput.value = "";
+      }
+    }
+
+    unlockBtn.addEventListener("click", attemptUnlock);
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") attemptUnlock();
+    });
+
+    // ==========================================
+    // 4. TILTED DISC PLANET CAROUSEL
+    // ==========================================
+    const viewport = document.getElementById("orbit-viewport");
+    const planetEls = planetsData.map((p, index) => {
+      const el = document.createElement("div");
+      el.className = "planet";
+      el.style.background = p.gradient;
+      el.style.boxShadow = "0 0 18px rgba(57, 255, 20, 0.35)";
+      el.innerHTML = `<span class="planet-label">${p.name}</span>`;
+      el.addEventListener("click", () => openPlanetMessage(p));
+      viewport.appendChild(el);
+      return { el, baseAngle: (index / planetsData.length) * Math.PI * 2 };
+    });
+
+    let currentAngle = 0;
+    let autoSpin = true;
+    let spinSpeed = 0.004; // Clockwise by default
+    let hoverSpin = 0;
+
+    // Hover sweeping: moving mouse left/right over the orbit changes sweep direction
+    viewport.addEventListener("mousemove", (e) => {
+      const rect = viewport.getBoundingClientRect();
+      const normalizedX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+      hoverSpin = normalizedX * 0.015;
+    });
+
+    viewport.addEventListener("mouseleave", () => {
+      hoverSpin = 0;
+    });
+
+    document.getElementById("spin-left").addEventListener("click", () => {
+      spinSpeed = -0.008;
+      autoSpin = true;
+      document.getElementById("toggle-auto").textContent = "PAUSE";
+    });
+
+    document.getElementById("spin-right").addEventListener("click", () => {
+      spinSpeed = 0.008;
+      autoSpin = true;
+      document.getElementById("toggle-auto").textContent = "PAUSE";
+    });
+
+    document.getElementById("toggle-auto").addEventListener("click", (e) => {
+      autoSpin = !autoSpin;
+      e.target.textContent = autoSpin ? "PAUSE" : "SPIN";
+    });
+
+    function animateOrbit() {
+      if (hoverSpin !== 0) {
+        currentAngle += hoverSpin;
+      } else if (autoSpin) {
+        currentAngle += spinSpeed;
+      }
+
+      const radiusX = Math.min(window.innerWidth * 0.38, 300);
+      const radiusY = 105; // Squashed vertically to create the tilted disc effect
+
+      planetEls.forEach(({ el, baseAngle }) => {
+        const angle = baseAngle + currentAngle;
+        const x = Math.cos(angle) * radiusX;
+        const y = Math.sin(angle) * radiusY;
+
+        // Depth scaling: planets in front (sin > 0) are bigger & brighter
+        const depth = (Math.sin(angle) + 1) / 2; // 0 (back) to 1 (front)
+        const scale = 0.65 + depth * 0.55;
+        const zIndex = Math.round(depth * 20);
+
+        el.style.left = `calc(50% + ${x}px)`;
+        el.style.top = `calc(50% + ${y}px)`;
+        el.style.transform = `translate(-50%, -50%) scale(${scale})`;
+        el.style.zIndex = zIndex;
+        el.style.opacity = 0.55 + depth * 0.45;
+      });
+
+      requestAnimationFrame(animateOrbit);
+    }
+    animateOrbit();
+
+    // ==========================================
+    // 5. TYPEWRITER MESSAGE MODAL
+    // ==========================================
+    const modal = document.getElementById("message-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const typeTextEl = document.getElementById("typewriter-text");
+    const closeModalBtn = document.getElementById("close-modal");
+    let typeTimer = null;
+
+    function openPlanetMessage(planet) {
+      modalTitle.textContent = planet.name;
+      typeTextEl.innerHTML = "";
+      modal.classList.add("open");
+
+      if (typeTimer) clearInterval(typeTimer);
+      let i = 0;
+      const text = planet.message;
+
+      typeTimer = setInterval(() => {
+        if (i < text.length) {
+          typeTextEl.textContent = text.slice(0, i + 1);
+          const cursor = document.createElement("span");
+          cursor.className = "cursor";
+          typeTextEl.appendChild(cursor);
+          i++;
+        } else {
+          clearInterval(typeTimer);
+        }
+      }, 32);
+    }
+
+    closeModalBtn.addEventListener("click", () => {
+      modal.classList.remove("open");
+      if (typeTimer) clearInterval(typeTimer);
+    });
+  </script>
+</body>
+</html>
