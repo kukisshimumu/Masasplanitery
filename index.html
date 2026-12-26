@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MASA'S PLANETARY</title>
-  <!-- Retro Video Game & Terminal Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     * {
@@ -25,7 +24,6 @@
       user-select: none;
     }
 
-    /* Animated Starfield Canvas */
     #stars {
       position: fixed;
       top: 0;
@@ -41,7 +39,7 @@
       position: relative;
       z-index: 10;
       width: 90%;
-      max-width: 460px;
+      max-width: 480px;
       padding: 36px 28px;
       background: rgba(2, 12, 5, 0.88);
       border: 2px solid #39ff14;
@@ -152,19 +150,17 @@
       letter-spacing: 1px;
     }
 
-    /* Tilted Disc Scene */
     .orbit-viewport {
       position: relative;
       width: 100%;
       max-width: 900px;
-      height: 360px;
+      height: 380px;
       display: flex;
       justify-content: center;
       align-items: center;
       perspective: 1000px;
     }
 
-    /* Visible tilted neon disc ring */
     .orbit-ring {
       position: absolute;
       width: 640px;
@@ -176,22 +172,43 @@
       pointer-events: none;
     }
 
-    /* Center Planet / Core */
+    /* Clickable Center Planet (Finale Message) */
     .core-star {
       position: absolute;
-      width: 70px;
-      height: 70px;
+      width: 88px;
+      height: 88px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #b8ffad, #39ff14 55%, #0b4f06 100%);
-      box-shadow: 0 0 40px rgba(57, 255, 20, 0.75);
+      background: radial-gradient(circle at 35% 35%, #d9ffd3, #39ff14 55%, #0b4f06 100%);
+      box-shadow: 0 0 42px rgba(57, 255, 20, 0.85);
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .core-star:hover {
+      transform: scale(1.12);
+      box-shadow: 0 0 55px #39ff14;
+    }
+
+    .core-label {
+      position: absolute;
+      bottom: -26px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: #d9ffd3;
+      white-space: nowrap;
+      text-shadow: 0 0 8px #000, 0 0 12px #39ff14;
       pointer-events: none;
     }
 
-    /* Planets positioned dynamically via JS on an angled ellipse */
+    /* Orbiting Planets */
     .planet {
       position: absolute;
-      width: 96px;
-      height: 96px;
+      width: 92px;
+      height: 92px;
       border-radius: 50%;
       cursor: pointer;
       display: flex;
@@ -217,7 +234,6 @@
       pointer-events: none;
     }
 
-    /* Spin Controls */
     .controls {
       display: flex;
       gap: 16px;
@@ -225,12 +241,12 @@
       z-index: 10;
     }
 
-    /* --- TYPEWRITER MESSAGE MODAL --- */
+    /* --- TYPEWRITER + PHOTO MODAL --- */
     #message-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       z-index: 30;
       justify-content: center;
       align-items: center;
@@ -243,7 +259,9 @@
 
     .modal-box {
       width: 100%;
-      max-width: 560px;
+      max-width: 620px;
+      max-height: 85vh;
+      overflow-y: auto;
       background: rgba(2, 14, 6, 0.96);
       border: 2px solid #39ff14;
       box-shadow: 0 0 35px rgba(57, 255, 20, 0.45);
@@ -260,18 +278,30 @@
       margin-bottom: 18px;
     }
 
+    #modal-image {
+      display: none;
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border: 2px solid rgba(57, 255, 20, 0.6);
+      border-radius: 6px;
+      margin-bottom: 18px;
+      box-shadow: 0 0 18px rgba(57, 255, 20, 0.25);
+      background: #000;
+    }
+
     #typewriter-text {
-      font-size: 17px;
+      font-size: 16px;
       line-height: 1.65;
       color: #d6ffcc;
-      min-height: 120px;
+      min-height: 90px;
       white-space: pre-wrap;
     }
 
     .cursor {
       display: inline-block;
       width: 10px;
-      height: 18px;
+      height: 16px;
       background: #39ff14;
       vertical-align: middle;
       margin-left: 4px;
@@ -286,14 +316,13 @@
 </head>
 <body>
 
-  <!-- Starfield Background -->
   <canvas id="stars"></canvas>
 
   <!-- SCREEN 1: PASSWORD TERMINAL -->
   <div id="login-screen">
     <h1 class="pixel-title">ACCESS REQUIRED</h1>
-    <p class="terminal-sub">&gt; ALIEN ORBITAL SYSTEM v1.0 &lt;</p>
-    <input type="password" id="password-input" placeholder="ENTER PASSCODE..." autocomplete="off" />
+    <p class="terminal-sub">&gt; ALIEN ORBITAL SYSTEM v2.0 &lt;<br>PASSCODE: MI ESTRELLA</p>
+    <input type="text" id="password-input" placeholder="ENTER PASSCODE..." autocomplete="off" />
     <br />
     <button class="alien-btn" id="unlock-btn">[ UNLOCK ]</button>
     <div id="error-msg"></div>
@@ -303,13 +332,14 @@
   <div id="planetary-screen">
     <div class="hud-header">
       <h1 class="pixel-title">MASA'S PLANETARY</h1>
-      <p>&gt; HOVER TO SPIN // CLICK A PLANET TO DECODE MESSAGE &lt;</p>
+      <p>&gt; HOVER TO SPIN // CLICK ANY PLANET // CLICK THE CENTER STAR LAST &lt;</p>
     </div>
 
     <div class="orbit-viewport" id="orbit-viewport">
       <div class="orbit-ring"></div>
-      <div class="core-star"></div>
-      <!-- Planets are injected here by JavaScript -->
+      <div class="core-star" id="core-star">
+        <span class="core-label">MI ESTRELLA ★</span>
+      </div>
     </div>
 
     <div class="controls">
@@ -319,43 +349,70 @@
     </div>
   </div>
 
-  <!-- MESSAGE MODAL (TYPEWRITER) -->
+  <!-- MESSAGE MODAL -->
   <div id="message-modal">
     <div class="modal-box">
       <div class="modal-header">
-        <span class="pixel-title" style="font-size: 13px; margin: 0;" id="modal-title">PLANET</span>
+        <span class="pixel-title" style="font-size: 12px; margin: 0;" id="modal-title">PLANET</span>
         <button class="alien-btn" id="close-modal" style="padding: 8px 12px;">X</button>
       </div>
+      <img id="modal-image" src="" alt="Planet Memory" />
       <div id="typewriter-text"></div>
     </div>
   </div>
 
   <script>
     // ==========================================
-    // 1. CUSTOMIZE YOUR PASSWORD & PLANETS HERE
+    // 1. PASSWORD, CENTER STAR & PLANETS
     // ==========================================
-    const SECRET_PASSWORD = "masa"; // <-- Change this to whatever password you want!
+    const SECRET_PASSWORD = "mi estrella"; // Case-insensitive!
 
+    // Clickable Center Star (Big Finale Message)
+    const centerStarData = {
+      name: "MI ESTRELLA ★",
+      image: "", // Optional: put a filename like "gfx.png" if you want it above the letter!
+      message: `TRANSMISSION 00 // FINAL LOG: FOR MI ESTRELLA
+
+Okay, first of all… happy ACTUAL 19th birthday, mi hermana. (I know, I know—I literally launched the early transmission on the 22nd because I was exhausted and mixed up the date, and I’m still laughing at myself for that. Did you seriously think that was all I had planned? Thank god I didn’t spoil everything.) Honestly, I’m actually glad I get a second chance to say more, because two messages couldn't even begin to hold everything I want to tell you—there are just too many lovely things about you.
+
+When I saw how much it meant to you even when I sent it early, I knew I had to make this right properly. So alongside the space GFX I made, I actually spent time learning how to code just to build this little planetary universe for you. (And yes, the whole thing was inspired by the poster I got you before—get yourself ready, because we have an exploration [literally], since I love you to the moon and back.)
+
+I will never forget the first day we met in that lab. I was so nervous, and I still love how quickly I rubbed off on you and how effortlessly you became a part of my life. I’m more than glad I was in that lab, because if I hadn't been, I never would have met you—and you wouldn't have become one of my greatest friends, my best friend, and someone I genuinely can't imagine my life without.
+
+I know I already said it before, but growing up as only children and somehow ending up with a real sisterhood like ours is still one of my favorite things in life—and no matter how busy things get or how far apart we are, our late-night chats, wild theories, and movies still mean everything to me.
+
+I also know I already brought up your finals, piano lessons, academy placements, volunteering, and languages, so I won't repeat the whole list—just know how deeply I respect the effort and dedication you put into everything you do. Watching how hard you work and seeing how successful you can turn out to be genuinely makes me look up to you, and it actually motivates me to try to be better—as a person, and as a friend for you.
+
+And just to add to what I said earlier about wanting to show up for you even better: I really hope this upcoming year treats you well and brings you more people who actually value your efforts, your talents, and your bright spirit. I’m also wishing your whole family the best—I hope your mom is in a happier situation, and I hope your dad's career abroad is working out well so far, just like you told me.
+
+Thank you for being my sister, MI ESTRELLA. There’s still so much more I could say, and I can’t wait for another year of us. I love you so, so much! 💗🥹🫂🎉`
+    };
+
+    // Orbiting Planets (Add your uploaded GitHub filenames in "image")
     const planetsData = [
       {
         name: "PLANET 01",
         gradient: "radial-gradient(circle at 30% 30%, #7dffb3, #18a558 60%, #063b1e)",
-        message: "TRANSMISSION 01 RECEIVED...\n\nHappy Birthday, Masa! Welcome to your very own corner of the galaxy. Click every planet in orbit to unlock all the transmissions."
+        image: "", // e.g. "gfx.png"
+        message: "MEMORY LOG 01...\n\nUpload your GFX photo to GitHub and put its filename in image: \"gfx.png\" to display it right here!"
       },
       {
         name: "PLANET 02",
         gradient: "radial-gradient(circle at 30% 30%, #a29bfe, #6c5ce7 60%, #2d1f73)",
-        message: "TRANSMISSION 02 RECEIVED...\n\nPut a favorite memory, inside joke, or sweet birthday message right here!"
+        image: "", // e.g. "photo1.jpg"
+        message: "MEMORY LOG 02...\n\nUpload a photo to GitHub and drop its filename into this planet to show it off!"
       },
       {
         name: "PLANET 03",
         gradient: "radial-gradient(circle at 30% 30%, #74b9ff, #0984e3 60%, #04325c)",
-        message: "TRANSMISSION 03 RECEIVED...\n\nAnother secret message waiting to be discovered. We can add photos or custom fonts later too!"
+        image: "", // e.g. "photo2.jpg"
+        message: "MEMORY LOG 03...\n\nAnother slot ready for a photo, inside joke, or screenshot."
       },
       {
         name: "PLANET 04",
         gradient: "radial-gradient(circle at 30% 30%, #fdcb6e, #e17055 60%, #5c2618)",
-        message: "TRANSMISSION 04 RECEIVED...\n\nFinal log entry: Hope this year is completely out of this world!"
+        image: "", // e.g. "photo3.jpg"
+        message: "MEMORY LOG 04...\n\nOne more orbit slot—then click the glowing center star (MI ESTRELLA) for your final transmission!"
       }
     ];
 
@@ -409,7 +466,7 @@
         loginScreen.classList.add("hidden");
         planetaryScreen.classList.add("active");
       } else {
-        errorMsg.textContent = "> ACCESS DENIED: INVALID PASSCODE";
+        errorMsg.textContent = "> ACCESS DENIED: TRY 'MI ESTRELLA'";
         passInput.value = "";
       }
     }
@@ -423,6 +480,8 @@
     // 4. TILTED DISC PLANET CAROUSEL
     // ==========================================
     const viewport = document.getElementById("orbit-viewport");
+    document.getElementById("core-star").addEventListener("click", () => openPlanetMessage(centerStarData));
+
     const planetEls = planetsData.map((p, index) => {
       const el = document.createElement("div");
       el.className = "planet";
@@ -436,10 +495,9 @@
 
     let currentAngle = 0;
     let autoSpin = true;
-    let spinSpeed = 0.004; // Clockwise by default
+    let spinSpeed = 0.004;
     let hoverSpin = 0;
 
-    // Hover sweeping: moving mouse left/right over the orbit changes sweep direction
     viewport.addEventListener("mousemove", (e) => {
       const rect = viewport.getBoundingClientRect();
       const normalizedX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
@@ -475,15 +533,14 @@
       }
 
       const radiusX = Math.min(window.innerWidth * 0.38, 300);
-      const radiusY = 105; // Squashed vertically to create the tilted disc effect
+      const radiusY = 105;
 
       planetEls.forEach(({ el, baseAngle }) => {
         const angle = baseAngle + currentAngle;
         const x = Math.cos(angle) * radiusX;
         const y = Math.sin(angle) * radiusY;
 
-        // Depth scaling: planets in front (sin > 0) are bigger & brighter
-        const depth = (Math.sin(angle) + 1) / 2; // 0 (back) to 1 (front)
+        const depth = (Math.sin(angle) + 1) / 2;
         const scale = 0.65 + depth * 0.55;
         const zIndex = Math.round(depth * 20);
 
@@ -499,10 +556,11 @@
     animateOrbit();
 
     // ==========================================
-    // 5. TYPEWRITER MESSAGE MODAL
+    // 5. TYPEWRITER + PHOTO MODAL
     // ==========================================
     const modal = document.getElementById("message-modal");
     const modalTitle = document.getElementById("modal-title");
+    const modalImage = document.getElementById("modal-image");
     const typeTextEl = document.getElementById("typewriter-text");
     const closeModalBtn = document.getElementById("close-modal");
     let typeTimer = null;
@@ -510,6 +568,14 @@
     function openPlanetMessage(planet) {
       modalTitle.textContent = planet.name;
       typeTextEl.innerHTML = "";
+
+      if (planet.image) {
+        modalImage.src = planet.image;
+        modalImage.style.display = "block";
+      } else {
+        modalImage.style.display = "none";
+      }
+
       modal.classList.add("open");
 
       if (typeTimer) clearInterval(typeTimer);
@@ -526,7 +592,7 @@
         } else {
           clearInterval(typeTimer);
         }
-      }, 32);
+      }, 22);
     }
 
     closeModalBtn.addEventListener("click", () => {
